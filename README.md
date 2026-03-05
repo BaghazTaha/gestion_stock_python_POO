@@ -1,6 +1,6 @@
 # 📦 Système de Gestion de Stock
 
-Application web de gestion de stock développée avec Flask et MySQL, utilisant une architecture orientée objet.
+Application web de gestion de stock développée avec python (POO) et MySQL, utilisant une architecture orientée objet.
 
 ## 🚀 Installation
 
