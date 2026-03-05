@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Entrées de Stock - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-arrow-down"></i> Entrées de Stock
+        </h1>
+        <p class="page-subtitle">Historique des entrées</p>
+    </div>
+    <a href="{{ url_for('stock.add_entry') }}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nouvelle Entrée
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Liste des Entrées ({{ entries|length }})</h2>
+    </div>
+    <div class="card-body">
+        {% if entries %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Produit</th>
+                        <th>Fournisseur</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                    <tr>
+                        <td>{{ entry.id }}</td>
+                        <td>{{ entry.entry_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ entry.product_name }}</td>
+                        <td>{{ entry.supplier_name or 'N/A' }}</td>
+                        <td>
+                            <span class="badge badge-success">
+                                <i class="fas fa-arrow-down"></i> {{ entry.quantity }} unités
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #6b7280;">
+            <i class="fas fa-arrow-down" style="font-size: 4rem; opacity: 0.3; margin-bottom: 1rem; display: block;"></i>
+            <p style="font-size: 1.2rem; margin-bottom: 1rem;">Aucune entrée enregistrée</p>
+            <a href="{{ url_for('stock.add_entry') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Ajouter la première entrée
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

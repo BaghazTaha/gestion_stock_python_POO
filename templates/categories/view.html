@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category.name }} - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-tags"></i> {{ category.name }}
+        </h1>
+        <p class="page-subtitle">{{ products|length }} produit(s) dans cette catégorie</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('categories.edit', category_id=category.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Modifier
+        </a>
+        <a href="{{ url_for('categories.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Informations</h2>
+    </div>
+    <div class="card-body">
+        <table style="width: 100%;">
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280; width: 200px;">Nom</td>
+                <td style="padding: 1rem;"><strong>{{ category.name }}</strong></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280;">Description</td>
+                <td style="padding: 1rem;">{{ category.description or 'Aucune description' }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280;">Nombre de produits</td>
+                <td style="padding: 1rem;">
+                    <span class="badge badge-primary">{{ products|length }} produit(s)</span>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280;">Date de création</td>
+                <td style="padding: 1rem;">{{ category.created_at.strftime('%d/%m/%Y à %H:%M') }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Produits de cette catégorie</h2>
+    </div>
+    <div class="card-body">
+        {% if products %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Nom</th>
+                        <th>Prix</th>
+                        <th>Quantité</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td><span class="badge badge-info">{{ product.reference }}</span></td>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ "%.2f"|format(product.price) }} MAD</td>
+                        <td>{{ product.quantity }}</td>
+                        <td>
+                            <a href="{{ url_for('products.view', product_id=product.id) }}" class="btn btn-info btn-sm">
+                                <i class="fas fa-eye"></i> Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center" style="padding: 2rem; color: #6b7280;">Aucun produit dans cette catégorie</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Faible - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> Produits avec Stock Faible
+        </h1>
+        <p class="page-subtitle">Réapprovisionnement requis</p>
+    </div>
+    <a href="{{ url_for('products.index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if products %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>{{ products|length }} produit(s)</strong> nécessite(nt) un réapprovisionnement urgent
+        </div>
+        
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Produit</th>
+                        <th>Catégorie</th>
+                        <th>Stock Actuel</th>
+                        <th>Stock Minimum</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td><span class="badge badge-info">{{ product.reference }}</span></td>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.category_name or 'N/A' }}</td>
+                        <td>
+                            <span class="badge badge-danger">{{ product.quantity }}</span>
+                        </td>
+                        <td>{{ product.min_quantity }}</td>
+                        <td>
+                            {% set diff = product.min_quantity - product.quantity %}
+                            <span class="badge badge-warning">
+                                Manque {{ diff }} unité(s)
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('stock.add_entry') }}?product_id={{ product.id }}" class="btn btn-success btn-sm">
+                                <i class="fas fa-plus"></i> Réapprovisionner
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #6b7280;">
+            <i class="fas fa-check-circle" style="font-size: 4rem; color: #10b981; margin-bottom: 1rem; display: block;"></i>
+            <p style="font-size: 1.2rem; margin-bottom: 1rem;">Aucun problème de stock !</p>
+            <p>Tous vos produits ont un niveau de stock suffisant.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

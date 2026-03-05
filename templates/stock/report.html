@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Rapport de Stock - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-chart-bar"></i> Rapport de Stock
+        </h1>
+        <p class="page-subtitle">Vue d'ensemble et statistiques</p>
+    </div>
+    <button onclick="window.print()" class="btn btn-primary">
+        <i class="fas fa-print"></i> Imprimer
+    </button>
+</div>
+
+<!-- Statistiques Globales -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Total Produits</h3>
+                <p>{{ total_products }}</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-box"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card success">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Valeur Totale</h3>
+                <p>{{ "%.2f"|format(total_value) }} MAD</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card warning">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Unités Totales</h3>
+                <p>{{ total_units }}</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-cubes"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card danger">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Alertes Stock</h3>
+                <p>{{ low_stock|length }}</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stock par Catégorie -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-tags"></i> Stock par Catégorie
+        </h2>
+    </div>
+    <div class="card-body">
+        {% if stock_by_category %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Catégorie</th>
+                        <th>Nombre de Produits</th>
+                        <th>Quantité Totale</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in stock_by_category %}
+                    <tr>
+                        <td><strong>{{ cat.name }}</strong></td>
+                        <td>{{ cat.product_count }} produit(s)</td>
+                        <td><span class="badge badge-primary">{{ cat.total_quantity or 0 }} unités</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center" style="padding: 2rem; color: #6b7280;">Aucune donnée disponible</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Produits avec Stock Faible -->
+{% if low_stock %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i> Produits avec Stock Faible
+        </h2>
+    </div>
+    <div class="card-body">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th>Référence</th>
+                        <th>Quantité Actuelle</th>
+                        <th>Quantité Minimale</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in low_stock %}
+                    <tr>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td><span class="badge badge-info">{{ product.reference }}</span></td>
+                        <td><span class="badge badge-danger">{{ product.quantity }}</span></td>
+                        <td>{{ product.min_quantity }}</td>
+                        <td>
+                            <a href="{{ url_for('stock.add_entry') }}?product_id={{ product.id }}" class="btn btn-success btn-sm">
+                                <i class="fas fa-plus"></i> Réapprovisionner
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Dernières Entrées et Sorties -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- Dernières Entrées -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-arrow-down" style="color: #10b981;"></i> Dernières Entrées
+            </h2>
+        </div>
+        <div class="card-body">
+            {% if recent_entries %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in recent_entries %}
+                        <tr>
+                            <td>{{ entry.entry_date.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ entry.product_name }}</td>
+                            <td><span class="badge badge-success">{{ entry.quantity }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center" style="padding: 1rem; color: #6b7280;">Aucune entrée récente</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Dernières Sorties -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-arrow-up" style="color: #ef4444;"></i> Dernières Sorties
+            </h2>
+        </div>
+        <div class="card-body">
+            {% if recent_exits %}
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for exit in recent_exits %}
+                        <tr>
+                            <td>{{ exit.exit_date.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ exit.product_name }}</td>
+                            <td><span class="badge badge-danger">{{ exit.quantity }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center" style="padding: 1rem; color: #6b7280;">Aucune sortie récente</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

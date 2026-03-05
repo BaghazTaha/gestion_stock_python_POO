@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion de Stock{% endblock %}</title>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+    
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <!-- Bouton Toggle Menu (visible sur mobile) -->
+            <button class="menu-toggle" aria-label="Ouvrir le menu">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <a href="{{ url_for('dashboard') }}" class="navbar-brand">
+                <i class="fas fa-boxes"></i>
+                GestionStock
+            </a>
+            
+            <ul class="navbar-menu">
+                <li><a href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> Tableau de bord</a></li>
+                <li><a href="{{ url_for('products.index') }}"><i class="fas fa-box"></i> Produits</a></li>
+                <li><a href="{{ url_for('categories.index') }}"><i class="fas fa-tags"></i> Catégories</a></li>
+                <li><a href="{{ url_for('suppliers.index') }}"><i class="fas fa-truck"></i> Fournisseurs</a></li>
+                <li><a href="{{ url_for('stock.index') }}"><i class="fas fa-warehouse"></i> Stock</a></li>
+            </ul>
+            
+            <div class="user-info">
+                <span class="username">{{ session.username }}</span>
+                <span class="role">{{ session.role }}</span>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-danger btn-sm" style="margin-left: 1rem;">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Overlay pour fermer la sidebar (mobile) -->
+    <div class="sidebar-overlay"></div>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Bouton de fermeture (mobile) -->
+            <button class="sidebar-close" aria-label="Fermer le menu">
+                <i class="fas fa-times"></i> 
+            </button>
+
+            <!-- Bouton Toggle Sidebar (desktop) -->
+            <button class="toggle-sidebar-btn" aria-label="Réduire/Agrandir le menu">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="{{ url_for('dashboard') }}">
+                        <i class="fas fa-home icon"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('products.index') }}">
+                        <i class="fas fa-box icon"></i>
+                        <span>Produits</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('products.low_stock') }}">
+                        <i class="fas fa-exclamation-triangle icon"></i>
+                        <span>Stock faible</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('categories.index') }}">
+                        <i class="fas fa-tags icon"></i>
+                        <span>Catégories</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('suppliers.index') }}">
+                        <i class="fas fa-truck icon"></i>
+                        <span>Fournisseurs</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('stock.entries') }}">
+                        <i class="fas fa-arrow-down icon"></i>
+                        <span>Entrées de stock</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('stock.exits') }}">
+                        <i class="fas fa-arrow-up icon"></i>
+                        <span>Sorties de stock</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ url_for('stock.report') }}">
+                        <i class="fas fa-chart-bar icon"></i>
+                        <span>Rapports</span>
+                    </a>
+                </li>
+                {% if session.role == 'admin' %}
+                <li>
+                    <a href="{{ url_for('auth.users') }}">
+                        <i class="fas fa-users icon"></i>
+                        <span>Utilisateurs</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'error' else 'info-circle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Page Content -->
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

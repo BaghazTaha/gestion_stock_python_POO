@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">
+        <i class="fas fa-home"></i> Tableau de bord
+    </h1>
+    <p class="page-subtitle">Vue d'ensemble de votre stock</p>
+</div>
+
+<!-- Statistiques -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Total Produits</h3>
+                <p>{{ total_products }}</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-box"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card success">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Total Catégories</h3>
+                <p>{{ total_categories }}</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-tags"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card warning">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Total Fournisseurs</h3>
+                <p>{{ total_suppliers }}</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-truck"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card danger">
+        <div class="stat-card-content">
+            <div class="stat-card-info">
+                <h3>Unités en Stock</h3>
+                <p>{{ total_stock }}</p>
+            </div>
+            <div class="stat-card-icon">
+                <i class="fas fa-warehouse"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alertes Stock Faible -->
+{% if low_stock_products %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-exclamation-triangle" style="color: #f59e0b;"></i>
+            Alertes Stock Faible
+        </h2>
+        <a href="{{ url_for('products.low_stock') }}" class="btn btn-warning btn-sm">
+            Voir tout
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Référence</th>
+                        <th>Produit</th>
+                        <th>Catégorie</th>
+                        <th>Quantité</th>
+                        <th>Min. Requis</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in low_stock_products %}
+                    <tr>
+                        <td><span class="badge badge-info">{{ product.reference }}</span></td>
+                        <td><strong>{{ product.name }}</strong></td>
+                        <td>{{ product.category_name or 'N/A' }}</td>
+                        <td>
+                            <span class="badge badge-danger">{{ product.quantity }}</span>
+                        </td>
+                        <td>{{ product.min_quantity }}</td>
+                        <td>
+                            <a href="{{ url_for('stock.add_entry') }}?product_id={{ product.id }}" 
+                               class="btn btn-success btn-sm">
+                                <i class="fas fa-plus"></i> Réapprovisionner
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Derniers Mouvements -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-exchange-alt"></i>
+            Derniers Mouvements
+        </h2>
+        <a href="{{ url_for('stock.index') }}" class="btn btn-primary btn-sm">
+            Voir tout
+        </a>
+    </div>
+    <div class="card-body">
+        {% if recent_movements %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Produit</th>
+                        <th>Type</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in recent_movements %}
+                    <tr>
+                        <td>{{ movement.movement_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ movement.product_name }}</td>
+                        <td>
+                            {% if movement.type == 'IN' %}
+                                <span class="badge badge-success">
+                                    <i class="fas fa-arrow-down"></i> Entrée
+                                </span>
+                            {% else %}
+                                <span class="badge badge-danger">
+                                    <i class="fas fa-arrow-up"></i> Sortie
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ movement.quantity }}</strong> unités</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center" style="padding: 2rem; color: #6b7280;">
+            <i class="fas fa-inbox" style="font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.3;"></i>
+            Aucun mouvement récent
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Actions Rapides -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-bolt"></i>
+            Actions Rapides
+        </h2>
+    </div>
+    <div class="card-body">
+        <div class="btn-group" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <a href="{{ url_for('products.add') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nouveau Produit
+            </a>
+            <a href="{{ url_for('stock.add_entry') }}" class="btn btn-success">
+                <i class="fas fa-arrow-down"></i> Entrée de Stock
+            </a>
+            <a href="{{ url_for('stock.add_exit') }}" class="btn btn-warning">
+                <i class="fas fa-arrow-up"></i> Sortie de Stock
+            </a>
+            <a href="{{ url_for('stock.report') }}" class="btn btn-info">
+                <i class="fas fa-chart-bar"></i> Voir Rapports
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

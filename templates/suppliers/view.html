@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ supplier.name }} - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-truck"></i> {{ supplier.name }}
+        </h1>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('suppliers.edit', supplier_id=supplier.id) }}" class="btn btn-primary">
+            <i class="fas fa-edit"></i> Modifier
+        </a>
+        <a href="{{ url_for('suppliers.index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Informations du Fournisseur</h2>
+    </div>
+    <div class="card-body">
+        <table style="width: 100%;">
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280; width: 200px;">Nom</td>
+                <td style="padding: 1rem;"><strong>{{ supplier.name }}</strong></td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280;">Téléphone</td>
+                <td style="padding: 1rem;">{{ supplier.phone or 'N/A' }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280;">Email</td>
+                <td style="padding: 1rem;">{{ supplier.email or 'N/A' }}</td>
+            </tr>
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280;">Adresse</td>
+                <td style="padding: 1rem;">{{ supplier.address or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td style="padding: 1rem; font-weight: 600; color: #6b7280;">Date d'ajout</td>
+                <td style="padding: 1rem;">{{ supplier.created_at.strftime('%d/%m/%Y') }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Historique des Entrées</h2>
+    </div>
+    <div class="card-body">
+        {% if entries %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Produit</th>
+                        <th>Référence</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                    <tr>
+                        <td>{{ entry.entry_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ entry.product_name }}</td>
+                        <td><span class="badge badge-info">{{ entry.reference }}</span></td>
+                        <td><strong>{{ entry.quantity }}</strong> unités</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center" style="padding: 2rem; color: #6b7280;">Aucune entrée enregistrée pour ce fournisseur</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

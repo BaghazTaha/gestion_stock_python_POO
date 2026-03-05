@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Ajouter Sortie Stock - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-arrow-up"></i> Nouvelle Sortie de Stock
+        </h1>
+        <p class="page-subtitle">Retirer du stock</p>
+    </div>
+    <a href="{{ url_for('stock.exits') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('stock.add_exit') }}">
+            <div class="form-group">
+                <label for="product_id" class="form-label required">Produit</label>
+                <select id="product_id" name="product_id" class="form-control" required onchange="updateStockInfo()">
+                    <option value="">-- Sélectionner un produit --</option>
+                    {% for product in products %}
+                    <option value="{{ product.id }}" data-stock="{{ product.quantity }}">
+                        {{ product.name }} ({{ product.reference }}) - Stock: {{ product.quantity }}
+                    </option>
+                    {% endfor %}
+                </select>
+                <small id="stockInfo" class="form-text"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity" class="form-label required">Quantité</label>
+                <input type="number" id="quantity" name="quantity" class="form-control" min="1" required placeholder="Quantité à retirer">
+            </div>
+
+            <div class="form-group">
+                <label for="reason" class="form-label">Motif</label>
+                <select id="reason" name="reason" class="form-control">
+                    <option value="">-- Sélectionner un motif (optionnel) --</option>
+                    <option value="Vente">Vente</option>
+                    <option value="Utilisation interne">Utilisation interne</option>
+                    <option value="Défectueux">Défectueux</option>
+                    <option value="Retour">Retour</option>
+                    <option value="Perte">Perte</option>
+                    <option value="Autre">Autre</option>
+                </select>
+            </div>
+
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                Cette opération diminuera le stock du produit sélectionné
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <a href="{{ url_for('stock.exits') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-save"></i> Enregistrer la sortie
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateStockInfo() {
+    const select = document.getElementById('product_id');
+    const selectedOption = select.options[select.selectedIndex];
+    const stock = selectedOption.getAttribute('data-stock');
+    const stockInfo = document.getElementById('stockInfo');
+    
+    if (stock) {
+        stockInfo.innerHTML = `<i class="fas fa-info-circle"></i> Stock disponible: <strong>${stock}</strong> unités`;
+        stockInfo.style.color = '#2563eb';
+    } else {
+        stockInfo.innerHTML = '';
+    }
+}
+</script>
+{% endblock %}

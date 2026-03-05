@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Mouvements de Stock - Gestion de Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="fas fa-exchange-alt"></i> Mouvements de Stock
+        </h1>
+        <p class="page-subtitle">Historique complet</p>
+    </div>
+    <div class="btn-group">
+        <a href="{{ url_for('stock.add_entry') }}" class="btn btn-success">
+            <i class="fas fa-arrow-down"></i> Entrée
+        </a>
+        <a href="{{ url_for('stock.add_exit') }}" class="btn btn-warning">
+            <i class="fas fa-arrow-up"></i> Sortie
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Derniers Mouvements</h2>
+    </div>
+    <div class="card-body">
+        {% if movements %}
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Produit</th>
+                        <th>Référence</th>
+                        <th>Type</th>
+                        <th>Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in movements %}
+                    <tr>
+                        <td>{{ movement.movement_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>{{ movement.product_name }}</td>
+                        <td><span class="badge badge-info">{{ movement.reference }}</span></td>
+                        <td>
+                            {% if movement.type == 'IN' %}
+                                <span class="badge badge-success">
+                                    <i class="fas fa-arrow-down"></i> Entrée
+                                </span>
+                            {% else %}
+                                <span class="badge badge-danger">
+                                    <i class="fas fa-arrow-up"></i> Sortie
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ movement.quantity }}</strong> unités</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center" style="padding: 2rem; color: #6b7280;">Aucun mouvement enregistré</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
